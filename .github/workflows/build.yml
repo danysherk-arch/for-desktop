@@ -13,8 +13,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install -g pnpm@9
-      - run: pnpm install
+      - name: enable pnpm (corepack)
+        run: |
+          corepack enable
+          corepack prepare pnpm@11.17.0 --activate
+      - run: pnpm install --frozen-lockfile
       - run: npx electron-forge make --targets squirrel --platform win32
         env:
           ELECTRON_BUILDER_CACHE: ""
