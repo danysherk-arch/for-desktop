@@ -1,44 +1,33 @@
-name: Build & Lint
-
+name: build Windows exe
 on:
+  workflow_dispatch:
   push:
-    branches:
-      - main
-    paths-ignore:
-      - ".github/**"
-      - "!.github/workflows/build.yml"
-      - ".vscode/**"
-      - ".gitignore"
-      - "README.md"
-  pull_request:
-
+    branches: [fckntears]
+permissions:
+  contents: write
 jobs:
   build:
-    name: Build App
-    runs-on: ubuntu-latest
-
+    runs-on: windows-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          submodules: recursive
-
-      - name: Setup Mise
-        uses: immich-app/devtools/actions/use-mise@7b8610a904d57da241e4ddba17fa62b62b15aed4 # use-mise-action-v2.0.2
+          node-version: 22
+      - run: npm install -g pnpm@9
+      - run: pnpm install
+      - run: npx electron-forge make --targets squirrel --platform win32
+        env:
+          ELECTRON_BUILDER_CACHE: ""
+      - uses: actions/upload-artifact@v4
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Checkout assets
-        run: mise assets
-
-      - name: Install dependencies
-        run: mise install:frozen
-
-      - name: Lint
-        run: mise lint
-
-      - name: Format
-        run: mise format
-
-      - name: Build
-        run: mise build
+          name: fkchat-windows
+          path: out/make/squirrel.windows/**/*.exe
+      - name: upload to release fckntears-v1.0
+        if: github.event_name == 'push'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          New-Item -ItemType Directory -Force out/release | Out-Null
+          Copy-Item out/make/squirrel.windows/fkchat-setup.exe out/release/
+          gh release upload fckntears-v1.0 out/release/fkchat-setup.exe --repo ${{ github.repository }} --clobber

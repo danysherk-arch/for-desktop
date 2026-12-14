@@ -13,10 +13,10 @@ import path from "node:path";
 // import { globSync } from "node:fs";
 
 const STRINGS = {
-  author: "Revolt Platforms LTD",
-  name: "Stoat",
-  execName: "stoat-desktop",
-  description: "Open source user-first chat platform.",
+  author: "fckntears",
+  name: "fkchat",
+  execName: "fkchat",
+  description: "\u0441\u0432\u044f\u0437\u044c.\u0444\u0430\u043a\u0438\u043d\u0442\u0438\u0440\u0441 - chat for friends",
 };
 
 const ASSET_DIR = "assets/desktop";
